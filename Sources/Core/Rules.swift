@@ -32,6 +32,20 @@ public func shouldShow(now: Double, hoverStart: Double, lastVisible: Double, del
     delay <= 0 || now - lastVisible < 0.5 || now - hoverStart >= delay
 }
 
+/// The key a custom name is saved under. Apple's helper processes own many icons each, so their icons
+/// add the Accessibility identifier or title. Other apps' icons share one key per app.
+public func iconKey(bundleID: String?, appName: String?, identifier: String?, title: String?) -> String {
+    let owner = [bundleID, appName].compactMap { $0 }.first { !$0.isEmpty } ?? "?"
+    let detail = owner.hasPrefix("com.apple.") ? [identifier, title].compactMap { $0 }.first { !$0.isEmpty } ?? "" : ""
+    return "\(owner)|\(detail)"
+}
+
+/// The custom name saved for an icon, when there is one, else the name found for it.
+public func displayName(detected: String, key: String, customNames: [String: String]) -> String {
+    let custom = customNames[key]?.trimmingCharacters(in: .whitespaces) ?? ""
+    return custom.isEmpty ? detected : custom
+}
+
 /// Accessibility frames have their origin at the top left of the main display; AppKit uses the bottom left.
 public func axToCocoa(_ rect: CGRect, primaryHeight: CGFloat) -> CGRect {
     CGRect(x: rect.minX, y: primaryHeight - rect.maxY, width: rect.width, height: rect.height)

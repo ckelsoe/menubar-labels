@@ -11,6 +11,7 @@ macOS shows a name for a menu bar icon only when its app sets a tooltip, and man
 - Names every menu bar icon, including icons whose app sets no tooltip.
 - Names Apple's own icons by what they are: Battery, Wi-Fi, Clock, Weather.
 - Names helper apps by the app you installed: Keyboard Maestro Engine shows as Keyboard Maestro.
+- Lets you rename any icon whose name is unclear.
 - Hides the label when you click an icon or a menu is open.
 - Starts at login. An optional tag icon in the menu bar opens Settings. It adds no icon to the Dock.
 
@@ -29,15 +30,16 @@ macOS shows a name for a menu bar icon only when its app sets a tooltip, and man
 
 ## Settings
 
-Settings opens at the first start. To open it again, click the tag icon in the menu bar and select **Settings…**. When the icon is off, open Menu Bar Labels from Spotlight or the Applications folder while it runs.
+To open Settings, click the tag icon in the menu bar and select **Settings…**. To hide or show the tag icon, use System Settings > Menu Bar > Allow in the Menu Bar (checked on macOS 27.2).
 
 ![The Settings window](docs/settings.png)
 
 | Setting | What it does |
 |---|---|
-| Show icon in menu bar | Shows the tag icon, whose menu opens Settings or quits the app. On by default. |
+| Menu bar icon | **Show or Hide…** opens System Settings > Menu Bar, where macOS shows or hides the icon of every app. |
 | Start at login | Adds or removes the login item. On by default. |
 | Show labels | Immediately (default), after a short pause (0.4 s) or after a long pause (1 s). Moving from one label straight to the next icon skips the pause. |
+| Icon names | **Rename Icons…** lists the icons in the menu bar now, left to right. Type a name for any icon; leave a field empty to use the name found. All icons of one app share a name, except Apple's own icons, which you can name one by one. |
 | Accessibility permission | Shows whether the permission is on, with a button to ask for it. |
 | Quit Menu Bar Labels | Stops the app until the next login or start. |
 
@@ -74,8 +76,8 @@ scripts/make-icons           # rebuild scripts/icons/ after changing design/icon
 
 ## Known limits
 
-- One Apple menu bar item has no name in macOS, so it shows as "SystemUIServer".
-- SwiftBar plugins all show "SwiftBar", because SwiftBar owns them.
+- macOS gives the Time Machine icon no name, so it shows as "SystemUIServer". Rename it to "Time Machine" in Settings.
+- SwiftBar plugins all show "SwiftBar", because SwiftBar owns them, and one custom name covers them all.
 - Not yet tested with icons hidden by a menu bar manager such as Bartender or Ice.
 
 ## License

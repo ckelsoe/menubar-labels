@@ -30,6 +30,22 @@ import Testing
     #expect(appName(localizedName: nil, bundlePath: nil, executableName: nil) == nil)
 }
 
+@Test func customNames() {
+    let timeMachine = iconKey(bundleID: "com.apple.systemuiserver", appName: "SystemUIServer", identifier: nil, title: nil)
+    let siri = iconKey(bundleID: "com.apple.systemuiserver", appName: "SystemUIServer", identifier: nil, title: "Siri")
+    let wifi = iconKey(bundleID: "com.apple.MenuBarAgent", appName: "MenuBarAgent", identifier: "com.apple.menuextra.wifi", title: "")
+    #expect(timeMachine == "com.apple.systemuiserver|")
+    #expect(siri == "com.apple.systemuiserver|Siri")
+    #expect(wifi == "com.apple.MenuBarAgent|com.apple.menuextra.wifi")
+    // Other apps get one key per app, whatever their icons say.
+    #expect(iconKey(bundleID: "com.ameba.SwiftBar", appName: "SwiftBar", identifier: "x", title: "CPU") == "com.ameba.SwiftBar|")
+    #expect(iconKey(bundleID: nil, appName: "helperd", identifier: nil, title: nil) == "helperd|")
+    let names = [timeMachine: "Time Machine", siri: "  "]
+    #expect(displayName(detected: "SystemUIServer", key: timeMachine, customNames: names) == "Time Machine")
+    #expect(displayName(detected: "Siri", key: siri, customNames: names) == "Siri")  // blank keeps the found name
+    #expect(displayName(detected: "Battery", key: wifi, customNames: names) == "Battery")
+}
+
 @Test func pauseBeforeLabel() {
     let never = -Double.infinity
     #expect(shouldShow(now: 10, hoverStart: 10, lastVisible: never, delay: 0))
