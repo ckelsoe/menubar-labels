@@ -12,7 +12,7 @@ macOS shows a name for a menu bar icon only when its app sets a tooltip, and man
 - Names Apple's own icons by what they are: Battery, Wi-Fi, Clock, Weather.
 - Names helper apps by the app you installed: Keyboard Maestro Engine shows as Keyboard Maestro.
 - Hides the label when you click an icon or a menu is open.
-- Starts at login. It adds no icon to the Dock or the menu bar.
+- Starts at login. An optional tag icon in the menu bar opens Settings. It adds no icon to the Dock.
 
 ## Requirements
 
@@ -29,12 +29,13 @@ macOS shows a name for a menu bar icon only when its app sets a tooltip, and man
 
 ## Settings
 
-Settings opens at the first start. To open it again, open Menu Bar Labels from Spotlight or the Applications folder while it runs.
+Settings opens at the first start. To open it again, click the tag icon in the menu bar and select **Settings…**. When the icon is off, open Menu Bar Labels from Spotlight or the Applications folder while it runs.
 
 ![The Settings window](docs/settings.png)
 
 | Setting | What it does |
 |---|---|
+| Show icon in menu bar | Shows the tag icon, whose menu opens Settings or quits the app. On by default. |
 | Start at login | Adds or removes the login item. On by default. |
 | Show labels | Immediately (default), after a short pause (0.4 s) or after a long pause (1 s). Moving from one label straight to the next icon skips the pause. |
 | Accessibility permission | Shows whether the permission is on, with a button to ask for it. |

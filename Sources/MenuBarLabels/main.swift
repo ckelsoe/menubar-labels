@@ -41,14 +41,11 @@ func hit(at point: CGPoint) -> Hit? {
     return Hit(pid: pid, frame: CGRect(origin: origin, size: size), text: text)
 }
 
-/// True while another app shows a menu, for example the one an icon opens.
+/// True while any app shows a menu, for example the one an icon opens.
 func menuIsOpen() -> Bool {
     let menuLevel = Int(CGWindowLevelForKey(.popUpMenuWindow))
-    let me = getpid()
     let windows = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? []
-    return windows.contains {
-        ($0[kCGWindowLayer as String] as? Int) == menuLevel && ($0[kCGWindowOwnerPID as String] as? pid_t) != me
-    }
+    return windows.contains { ($0[kCGWindowLayer as String] as? Int) == menuLevel }
 }
 
 /// The small name tag shown under an icon.
@@ -58,7 +55,7 @@ final class NameTag {
     private let text = NSTextField(labelWithString: "")
 
     init() {
-        panel.level = .popUpMenu
+        panel.level = .statusBar  // below menus, so menuIsOpen never sees the label itself
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = true
@@ -97,11 +94,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var pending: Hit?  // the icon under the pointer, waiting for the pause set in Settings
     private var pendingSince = 0.0
     private var lastVisible = -Double.infinity
+    private var statusItem: NSStatusItem?
+    private var iconShown: Bool?  // the setting last applied to the icon
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         AXUIElementSetMessagingTimeout(systemWide, 0.25)  // a hung app must not freeze the labels
         askForAccessibility()
         firstLaunchSetup()
+        updateMenuBarIcon()
+        NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) {
+            [weak self] _ in self?.updateMenuBarIcon()
+        }
         let timer = Timer(timeInterval: 0.08, repeats: true) { [weak self] _ in self?.tick() }
         timer.tolerance = 0.02
         RunLoop.main.add(timer, forMode: .common)  // keep labels working while the Settings window is in use
@@ -114,6 +117,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
         settings.show()
         return false
+    }
+
+    // The optional icon that opens Settings. Hiding it keeps its place for when it comes back.
+    private func updateMenuBarIcon() {
+        let show = UserDefaults.standard.object(forKey: menuBarIconKey) as? Bool ?? true
+        // Changing isVisible saves to UserDefaults, which calls this again: act only on a new setting.
+        guard show != iconShown else { return }
+        iconShown = show
+        if show, statusItem == nil {
+            let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+            item.autosaveName = "MenuBarLabels"
+            item.button?.image = NSImage(systemSymbolName: "tag", accessibilityDescription: "Menu Bar Labels")
+            let menu = NSMenu()
+            menu.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",").target = self
+            menu.addItem(.separator())
+            menu.addItem(withTitle: "Quit Menu Bar Labels", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+            item.menu = menu
+            statusItem = item
+        }
+        statusItem?.isVisible = show
+    }
+
+    @objc private func openSettings() {
+        settings.show()
     }
 
     private func tick() {

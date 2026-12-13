@@ -5,6 +5,7 @@ import ServiceManagement
 import SwiftUI
 
 let delayKey = "labelDelay"
+let menuBarIconKey = "showMenuBarIcon"
 
 func askForAccessibility() {
     AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)
@@ -30,6 +31,7 @@ final class SettingsWindow {
 
 struct SettingsView: View {
     @AppStorage(delayKey) private var delay = 0.0
+    @AppStorage(menuBarIconKey) private var showMenuBarIcon = true
     @State private var loginStatus = SMAppService.mainApp.status
     @State private var loginError: String?
     @State private var trusted = AXIsProcessTrusted()
@@ -40,10 +42,11 @@ struct SettingsView: View {
         Form {
             Section {
                 Text("Point at any icon in the menu bar to see the name of its app.")
-                Text("To open this window again, open Menu Bar Labels from Spotlight or the Applications folder.")
+                Text("To open this window again, click the tag icon in the menu bar, or open Menu Bar Labels from Spotlight.")
                     .foregroundStyle(.secondary)
             }
             Section {
+                Toggle("Show icon in menu bar", isOn: $showMenuBarIcon)
                 Toggle("Start at login", isOn: Binding(
                     get: { loginStatus == .enabled || loginStatus == .requiresApproval },
                     set: setStartAtLogin))
